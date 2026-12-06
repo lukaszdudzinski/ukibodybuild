@@ -1,0 +1,192 @@
+// wyglad: zar
+// Zeszyt: szablony HTML (bez logiki i zdarzeń — te są w modules/notebook/NotebookUI.js).
+// Wygląd kartki: styles/zar/ekrany/zeszyt.css (tokeny motywu); tu tylko znaczniki i klasy.
+import { ikona } from '../modules/wyglad/ikony.js';
+
+export const escapeHtml = (text) => String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+
+// Ikony Lucide ze wspólnego zestawu nowego wyglądu (kreska 1,8, aria-hidden).
+export const NotebookIcons = {
+    prev: ikona('chevron-left', 22),
+    next: ikona('chevron-right', 22),
+    check: ikona('check', 14),
+    trash: ikona('trash', 18),
+    plus: ikona('plus', 16),
+    settings: ikona('settings', 22),
+    close: ikona('x', 22),
+    link: ikona('link', 14),
+    linkMenu: ikona('link', 18),
+    plusMenu: ikona('plus', 18),
+    trashMenu: ikona('trash', 18),
+};
+const LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+const badge = (k) => `<span class="nb-ab${k === 0 ? '' : ' nb-ab-o'}" data-testid="nb-letter" aria-hidden="true">${LETTERS[k] || k + 1}</span>`;
+
+// Ciężar po polsku: przecinek dziesiętny (parsowanie przyjmuje i przecinek, i kropkę).
+const weightText = (w) => (w === null || w === undefined ? '' : String(w).replace('.', ','));
+
+// Kosz serii: pierwsze stuknięcie go uzbraja (napis „Usunąć?”), drugie usuwa.
+// round: kosz całej rundy superserii (usuwa serię o tym numerze u wszystkich ćwiczeń bloku).
+const setBin = (armed, round = false) => {
+    const id = round ? 'nb-delete-round' : 'nb-delete-set';
+    return armed
+        ? `<button type="button" class="nb-del nb-armed" data-testid="${id}" aria-label="Na pewno usunąć?">${NotebookIcons.trash}<span>Usunąć?</span></button>`
+        : `<button type="button" class="nb-del" data-testid="${id}" aria-label="${round ? 'Usuń rundę' : 'Usuń serię'}">${NotebookIcons.trash}</button>`;
+};
+
+// ss (tylko w superserii): { letter, first, last } — wiersz rundy: numer rundy tylko w pierwszym wierszu, kosz rundy w ostatnim.
+const setRow = (ex, set, i, armed, ss = null) => `
+    <div class="nb-row nb-set${ss ? ' nb-round-row' : ''}" data-testid="nb-set" data-exercise-id="${escapeHtml(ex.id)}" data-set-index="${i}">
+        ${ss && !ss.first ? '<span class="nb-margin"></span>' : `<span class="nb-margin" data-testid="nb-set-no">${i + 1}</span>`}
+        <div class="nb-body">
+            ${ss ? badge(ss.letter) : ''}
+            <input class="nb-num z-in" data-testid="nb-reps" data-field="reps" type="text" inputmode="numeric" autocomplete="off" aria-label="Powtórzenia" value="${escapeHtml(set.reps ?? '')}">
+            <span class="nb-x">×</span>
+            <input class="nb-num z-in" data-testid="nb-weight" data-field="weight" type="text" inputmode="decimal" autocomplete="off" aria-label="Ciężar w kg" value="${escapeHtml(weightText(set.weight))}">
+            <span class="nb-unit">kg</span>
+            ${!ss ? setBin(armed) : ss.last ? setBin(armed, true) : ''}
+        </div>
+    </div>`;
+
+// Margines wiersza nazwy ćwiczenia: napis „seria” (akcent motywu) nad numerami serii.
+const seriesMargin = '<span class="nb-margin nb-margin-head"><span class="nb-series-label" data-testid="nb-series-label">seria</span></span>';
+
+// Margines nazwy ćwiczenia w superserii: „SS” (zamiast „seria”) w pierwszym wierszu bloku.
+const ssMargin = (first) => first
+    ? '<span class="nb-margin nb-margin-head"><span class="nb-series-label" data-testid="nb-series-label">SS</span></span>'
+    : '<span class="nb-margin"></span>';
+
+// Pole nazwy (nowe ćwiczenie albo zmiana nazwy) z miejscem na podpowiedzi.
+// member: { letter, first } dla ćwiczenia w superserii (margines „SS” w pierwszym, litera przed polem).
+const nameEditor = (value, exerciseId, confirmDelete, member = null) => `
+    <div class="nb-row nb-name-row">
+        ${member ? ssMargin(member.first) : exerciseId !== null ? seriesMargin : '<span class="nb-margin"></span>'}
+        <div class="nb-body">
+            ${member ? badge(member.letter) : ''}
+            <input class="nb-name z-in" data-testid="nb-name-input" type="text" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="${member ? `Ćwiczenie ${LETTERS[member.letter] || ''}` : 'Nazwa ćwiczenia'}" aria-label="Nazwa ćwiczenia" value="${escapeHtml(value)}">
+            ${exerciseId !== null ? `<button type="button" class="nb-del-ex z-ghost z-danger" data-testid="nb-delete-exercise" data-exercise-id="${escapeHtml(exerciseId)}">${confirmDelete ? 'Na pewno usunąć?' : `${NotebookIcons.trash}<span>Usuń</span>`}</button>` : ''}
+            <div class="nb-suggestions"></div>
+        </div>
+    </div>`;
+
+export const NotebookComponent = {
+    setBin,
+    render: () => `
+        <section class="nb">
+            <div class="nb-head">
+                <button type="button" class="nb-arrow z-ic z-card" data-testid="nb-prev" aria-label="Poprzedni dzień">${NotebookIcons.prev}</button>
+                <div class="nb-day">
+                    <span class="nb-day-label z-hd" data-testid="nb-day-label"></span>
+                    <input type="date" data-testid="nb-date" aria-label="Wybierz dzień">
+                </div>
+                <button type="button" class="nb-arrow z-ic z-card" data-testid="nb-next" aria-label="Następny dzień">${NotebookIcons.next}</button>
+            </div>
+            <div class="nb-status" data-testid="nb-status" role="status" aria-live="polite"></div>
+            <div class="nb-sheet" data-font="normal">
+                <button type="button" class="nb-gear z-ic" data-testid="nb-settings" aria-label="Ustawienia Zeszytu" aria-haspopup="dialog" aria-expanded="false" aria-controls="nb-settings-panel">${NotebookIcons.settings}</button>
+                <!-- Zasłona z arkuszem ustawień: NotebookUI.init przenosi ją do <body>. -->
+                <div class="z-sheet-scrim nb-settings-scrim" data-testid="nb-settings-scrim" hidden>
+                    <div class="z-sheet nb-panel" id="nb-settings-panel" data-testid="nb-settings-panel" role="dialog" aria-modal="true" aria-labelledby="nb-settings-title">
+                        <div class="z-sheet-grip" aria-hidden="true"></div>
+                        <div class="z-sheet-head">
+                            <h2 class="z-hd" id="nb-settings-title">Ustawienia Zeszytu</h2>
+                            <button type="button" class="z-ic" data-testid="nb-settings-close" aria-label="Zamknij">${NotebookIcons.close}</button>
+                        </div>
+                        <div class="nb-panel-title" id="nb-new-set-title">Nowa seria</div>
+                        <div role="group" aria-labelledby="nb-new-set-title">
+                            <label class="z-check nb-opt"><span>Kopiuj liczbę powtórzeń z poprzedniej serii</span><input type="checkbox" data-testid="nb-opt-copy-reps" data-option="copyReps"></label>
+                            <label class="z-check nb-opt"><span>Kopiuj ciężar z poprzedniej serii</span><input type="checkbox" data-testid="nb-opt-copy-weight" data-option="copyWeight"></label>
+                        </div>
+                        <hr class="z-sep">
+                        <div class="nb-panel-title" id="nb-font-title">Wielkość pisma</div>
+                        <div class="z-tabs nb-font-choice" role="group" aria-labelledby="nb-font-title">
+                            <button type="button" class="z-tab nb-font-btn z-on" data-testid="nb-font-normal" data-font-size="normal" aria-pressed="true">Mała</button>
+                            <button type="button" class="z-tab nb-font-btn" data-testid="nb-font-large" data-font-size="large" aria-pressed="false">Średnia</button>
+                            <button type="button" class="z-tab nb-font-btn" data-testid="nb-font-xlarge" data-font-size="xlarge" aria-pressed="false">Duża</button>
+                        </div>
+                        <div class="z-card nb-preview" data-testid="nb-font-preview" data-font="normal"><span class="z-hi nb-preview-no">1</span> 12 × 80 kg <span class="z-mut">— podgląd</span></div>
+                    </div>
+                </div>
+                <div class="nb-list"></div>
+                <div class="nb-row"><span class="nb-margin"></span><div class="nb-body nb-actions">
+                    <button type="button" class="nb-btn nb-btn-set z-btn" data-testid="nb-add-set" hidden>${NotebookIcons.plus}seria</button>
+                    <button type="button" class="nb-btn nb-btn-ex z-ghost" data-testid="nb-add-exercise">${NotebookIcons.plus}ćwiczenie</button>
+                    <button type="button" class="nb-btn nb-btn-ss z-ghost" data-testid="nb-add-ss" aria-label="Dodaj superserię">${NotebookIcons.plus}SS</button>
+                </div></div>
+            </div>
+        </section>`,
+
+    // Lista ćwiczeń i serii (przyciski „+ seria”/„+ ćwiczenie”, koło zębate i arkusz ustawień są stałe
+    // w render(), żeby ponowne rysowanie listy przy opuszczeniu pola nazwy nie zjadało stuknięcia w nie).
+    // view: { page, editing: null | { id: string|null, value }, confirmDeleteId }
+    // confirmSet: { exerciseId, setIndex } uzbrojonego kosza serii; isToday: czy kartka jest dzisiejsza.
+    renderSheet: ({ page, editing, confirmDeleteId, confirmSet, isToday, menu, hints }) => {
+        if (!page) return '';
+        const parts = [];
+        const armedAt = (id, i) => !!confirmSet && confirmSet.exerciseId === id && confirmSet.setIndex === i;
+        for (const ex of page.exercises) {
+            if (ex.type === 'superset') {
+                const rounds = ex.exercises.reduce((n, m) => Math.max(n, m.sets.length), 0);
+                const hint = hints && hints[ex.id];
+                parts.push(`<div class="nb-row nb-ss-head"><span class="nb-margin"></span><div class="nb-body"><span class="nb-ss-chip" data-testid="nb-ss-chip">${NotebookIcons.link}Superseria</span></div></div>`);
+                ex.exercises.forEach((m, k) => {
+                    if (editing && editing.id === m.id) {
+                        parts.push(nameEditor(editing.value, m.id, confirmDeleteId === m.id, { letter: k, first: k === 0 }));
+                    } else {
+                        parts.push(`
+    <div class="nb-row nb-ss-name">${ssMargin(k === 0)}<div class="nb-body">${badge(k)}
+        <button type="button" class="nb-ex-name${m.name ? '' : ' nb-ex-empty'}" data-testid="nb-exercise" data-exercise-id="${escapeHtml(m.id)}">${m.name ? escapeHtml(m.name) : `Wybierz ćwiczenie ${LETTERS[k] || ''}…`}</button>
+    </div></div>`);
+                    }
+                });
+                if (hint) {
+                    parts.push(`<div class="nb-row nb-pair"><span class="nb-margin"></span><div class="nb-body">
+        <button type="button" class="nb-pair-btn z-ghost" data-testid="nb-pair-hint" data-ss-id="${escapeHtml(ex.id)}" data-name="${escapeHtml(hint.name)}">Ostatnio w parze: ${escapeHtml(hint.name)}</button>${hint.antagonist ? '<span class="nb-ss-chip" data-testid="nb-antagonist">antagonistyczna</span>' : ''}
+    </div></div>`);
+                }
+                for (let r = 0; r < rounds; r++) {
+                    ex.exercises.forEach((m, k) => {
+                        const set = m.sets[r] || { reps: null, weight: null };
+                        parts.push(setRow(m, set, r, armedAt(m.id, r), { letter: k, first: k === 0, last: k === ex.exercises.length - 1 }));
+                    });
+                }
+                parts.push(`<div class="nb-row"><span class="nb-margin"></span><div class="nb-body nb-actions nb-ss-actions">
+        <button type="button" class="nb-btn z-ghost" data-testid="nb-add-round" data-ss-id="${escapeHtml(ex.id)}">${NotebookIcons.plus}runda</button>
+        <button type="button" class="nb-btn z-ghost" data-testid="nb-add-member" data-ss-id="${escapeHtml(ex.id)}">${NotebookIcons.plus}ćwiczenie do SS</button>
+    </div></div>`);
+                continue;
+            }
+            if (editing && editing.id === ex.id) {
+                parts.push(nameEditor(editing.value, ex.id, confirmDeleteId === ex.id));
+            } else {
+                parts.push(`
+    <div class="nb-row">${seriesMargin}<div class="nb-body">
+        <button type="button" class="nb-ex-name" data-testid="nb-exercise" data-exercise-id="${escapeHtml(ex.id)}">${escapeHtml(ex.name)}</button>
+    </div></div>`);
+                if (menu && menu.exerciseId === ex.id) {
+                    parts.push(`<div class="nb-row"><span class="nb-margin"></span><div class="nb-body"><div class="nb-menu" role="menu" data-testid="nb-menu">
+        ${menu.canJoin ? `<button type="button" role="menuitem" class="nb-mi" data-testid="nb-menu-join" data-exercise-id="${escapeHtml(ex.id)}">${NotebookIcons.linkMenu}<span>Połącz z następnym w superserię</span></button>` : ''}
+        <button type="button" role="menuitem" class="nb-mi" data-testid="nb-menu-change" data-exercise-id="${escapeHtml(ex.id)}">${NotebookIcons.plusMenu}<span>Zmień ćwiczenie</span></button>
+        <button type="button" role="menuitem" class="nb-mi nb-mi-danger" data-testid="nb-menu-delete" data-exercise-id="${escapeHtml(ex.id)}">${NotebookIcons.trashMenu}<span>Usuń ćwiczenie</span></button>
+    </div></div></div>`);
+                }
+            }
+            ex.sets.forEach((set, i) => parts.push(setRow(ex, set, i, armedAt(ex.id, i))));
+        }
+        if (editing && editing.id === null) parts.push(nameEditor(editing.value, null, false));
+        if (!page.exercises.length && !editing) {
+            const hint = isToday ? 'Zapisz dzisiejszy trening: dodaj pierwsze ćwiczenie.' : 'Dodaj pierwsze ćwiczenie na ten dzień.';
+            parts.push(`<div class="nb-row"><span class="nb-margin"></span><div class="nb-body nb-empty">${hint}</div></div>`);
+        }
+        return parts.join('');
+    },
+
+    renderSuggestions: (names) => names
+        .map((n) => `<button type="button" class="nb-suggestion" data-testid="nb-suggestion" data-name="${escapeHtml(n)}">${escapeHtml(n)}</button>`)
+        .join(''),
+};

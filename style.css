@@ -1,0 +1,14 @@
+/* ============================================================
+   GŁÓWNY PLIK STYLE.CSS - IMPORTY
+   ============================================================ */
+
+/* 1. Base (Reset, Variables, Animations) */
+@import 'styles/base.css';
+
+/* 2. Layout (kontenery, przewijanie, kalendarz Treningu) */
+@import 'styles/layout.css';
+
+/* 3. Components */
+@import 'styles/components/forms.css';
+@import 'styles/components/modals.css';
+@import 'styles/components/pwa.css';

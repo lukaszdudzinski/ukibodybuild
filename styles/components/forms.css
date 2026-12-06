@@ -1,0 +1,90 @@
+/* ============================================================
+   KOMPONENTY: FORMULARZE I PRZYCISKI
+   ============================================================ */
+
+/* Pola bez klas z-* w treści aplikacji: tokeny motywu, 16 px (bez przybliżania w iOS; dawniej z reguły .input-group),
+   min. 44 px; bez dotykania Strefy trenera (.in) ani komponentów z-*. */
+:where(body.zar .app-content) :where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):not([type=color]):not([type=hidden]):not([type=button]):not([type=submit]), select):not(.in):not([class*="z-"]) {
+    background-color: var(--ukis-input-bg);
+    border: 1px solid var(--ukis-input-border);
+    color: var(--ukis-text);
+    border-radius: var(--ukis-radius-sm);
+    min-height: 44px;
+    font-size: max(16px, 1em);
+    box-sizing: border-box;
+}
+
+/* WebKit (Safari, iPhone) bez tego nie daje natywnej liście wysokości 44 px (jak dawniej .input-group select). */
+:where(body.zar .app-content) select:not(.in):not([class*="z-"]) {
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+/* textarea: te same tokeny motywu, 16 px (bez przybliżania w iOS), min. 44 px. */
+textarea {
+    background-color: var(--ukis-input-bg);
+    border: 1px solid var(--ukis-input-border);
+    color: var(--ukis-text);
+    border-radius: var(--ukis-radius-sm);
+    font-size: max(16px, 1em);
+    box-sizing: border-box;
+}
+
+textarea {
+    min-height: 44px;
+}
+
+/* Buttons */
+.app-content button[type="submit"] {
+    background-color: var(--ukis-color-primary);
+    color: var(--ukis-on-primary);
+    font-weight: bold;
+    padding: 12px 20px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    width: 100%;
+    text-shadow: none;
+    transition: all 0.2s ease;
+}
+
+.app-content button[type="submit"]:hover {
+    background-color: var(--ukis-color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px var(--ukis-accent-line);
+}
+
+.app-content button[type="submit"]:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 5px var(--ukis-primary-tint);
+}
+
+/* Shared Action Button (like Zapisz wynik): pigułka w akcencie motywu, min. 44 px. */
+.action-button {
+    background-color: var(--ukis-color-primary);
+    color: var(--ukis-on-primary);
+    font-weight: bold;
+    padding: 12px 20px;
+    min-height: 44px;
+    font-size: 1.1em;
+    border: none;
+    border-radius: var(--ukis-radius-full);
+    cursor: pointer;
+    width: 100%;
+    margin-top: 10px;
+    text-shadow: none;
+    transition: all 0.2s ease;
+}
+
+.action-button:hover {
+    background-color: var(--ukis-color-primary);
+    filter: brightness(1.12);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px var(--ukis-primary-soft);
+}
+
+.action-button:active {
+    transform: scale(0.95);
+    box-shadow: 0 2px 5px var(--ukis-primary-tint);
+}

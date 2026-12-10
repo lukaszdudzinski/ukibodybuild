@@ -21,11 +21,14 @@ import { NotebookUI } from './modules/notebook/NotebookUI.js';
 import { TrainerUI } from './modules/trainer/ui/TrainerUI.js';
 import { applyDefaultAvatar } from './modules/ui/defaultAvatar.js';
 import { zastosujWyglad } from './modules/wyglad/tlo.js';
+import { sledzKlawiature } from './modules/wyglad/klawiatura.js';
 import { WygladUI } from './modules/wyglad/WygladUI.js';
 import { PomocUI } from './modules/pomoc/PomocUI.js';
 
 // Motyw i kolor paska systemu przed budową interfejsu (migracja motywu Strefy w środku, spec rozdz. 10).
 zastosujWyglad();
+// Klawiatura ekranowa: przed modułami ekranów, żeby ich nasłuch visualViewport widział już dopasowany układ.
+sledzKlawiature();
 
 window.ukiLogError = (msg, stack) => {
     let logs = [];

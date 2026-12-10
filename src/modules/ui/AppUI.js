@@ -2,8 +2,9 @@ import { PremiumUI } from "./PremiumUI.js";
 import { menuTrening, dataMenu, pozdrowienie } from "../wyglad/menuTrening.js";
 import { toIso } from "../trainer/trainerPlan.js";
 import { pokazJesliTrzeba as komunikatKlasyczny } from "../wyglad/komunikatKlasyczny.js";
+import { pokazKarteNowegoAdresu } from "./nowyAdres.js";
 
-export const APP_VERSION = 'v2026.12.6.02'; // Faza 6.2: Katalog z podziałem na partie i Fixy UI
+export const APP_VERSION = 'v2026.12.10.01'; // Faza 6.2: Katalog z podziałem na partie i Fixy UI
 
 // Obsługa błędów globalnych — zdefiniowana w main.js (klucz: uki_error_logs)
 
@@ -88,6 +89,8 @@ export const AppUI = {
 
         // Menu: data, pozdrowienie i karta „Twój trening” (spec 8.3) na starcie i przy każdym powrocie do Menu.
         AppUI.updateWelcomeMessage();
+        // Stary adres (lukaszdudzinski.github.io): karta „BodyBuild ma nowy adres” w Menu (nowyAdres.js).
+        try { pokazKarteNowegoAdresu(); } catch (e) { console.warn('Karta nowego adresu:', e); }
         document.addEventListener('nickUpdated', AppUI.updateWelcomeMessage);
         const startBtn = document.querySelector('#welcome-screen .z-menu-start');
         if (startBtn) startBtn.addEventListener('click', AppUI.startMenuTrening);

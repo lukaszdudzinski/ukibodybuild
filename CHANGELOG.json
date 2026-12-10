@@ -1,5 +1,19 @@
 [
   {
+    "version": "v2026.12.10.01",
+    "date": "2026-12-10",
+    "changes": [
+      "📱 Pisanie z klawiaturą na iPhonie: nagłówek i powitanie Edwarda zostają na ekranie, a w Zeszycie pole serii nie ucieka przy wpisywaniu powtórzeń i kg."
+    ]
+  },
+  {
+    "version": "v2026.12.6.03",
+    "date": "2026-12-06",
+    "changes": [
+      "🌐 BodyBuild ma nowy adres: ukibodybuild.pl. Stary adres dalej działa, a w Menu znajdziesz instrukcję, jak przenieść dane kopią zapasową."
+    ]
+  },
+  {
     "version": "v2026.12.6.02",
     "date": "2026-12-06",
     "changes": [

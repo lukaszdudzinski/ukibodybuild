@@ -1,4 +1,5 @@
 // wyglad: zar
+import { czekaNaOdhaczenie } from '../gamification/rekordySily.js';
 import { DatabaseManager } from '../db/DatabaseManager.js';
 import { MediaManager } from '../db/MediaManager.js';
 import { TrainingComponent } from '../../components/TrainingComponent.js';
@@ -239,6 +240,13 @@ function bezPolSesji({ cardioInterval, cardioZSzablonu, ...ex }) {
 // Szkic jest zapisany: stoper może zapomnieć czasy, które w nim są. Inny czas tego samego ćwiczenia czeka dalej.
 function zwolnijCzasy(exercises) {
     for (const ex of zCwiczeniamiSuperserii(exercises)) stoper.odebrano({ ...stoperRef(ex), sek: sekundyCardio(ex) });
+}
+
+// Przypomnienie: widać je, dopóki jakaś wpisana seria czeka na odhaczenie. Stoi pod przyciskami, bo pojawia się przy wyjściu
+// z pola i nad przyciskiem przesunęłoby go spod palca.
+function pokazInfoRekordow() {
+    const info = document.getElementById('odhacz-info');
+    if (info) info.hidden = !czekaNaOdhaczenie(currentTraining.exercises);
 }
 
 const przyciskStopera = (ex) => {
@@ -2084,7 +2092,8 @@ export const TrainingUI = {
             const newSet = {
                 weight: parseFloat(wVal) || 0,
                 reps: parseInt(rVal, 10) || 0,
-                type: isDropset ? 'dropset' : 'normal'
+                type: isDropset ? 'dropset' : 'normal',
+                doOdhaczenia: true // do rekordów siły liczy się dopiero odhaczona (rekordySily.js)
             };
             
             // 1RM i PR z danych katalogu: historia pod dawną i nową nazwą, bez PR dla ćwiczeń z ciężarem ciała.
@@ -2138,6 +2147,7 @@ export const TrainingUI = {
         if (exercise && exercise.sets[setIndex]) {
             exercise.sets[setIndex].isCompleted = isCompleted;
             TrainingUI.renderCurrentExercises();
+            TrainingUI.saveDraft(); // zaznaczenie ma przetrwać zamknięcie aplikacji
         }
     },
 
@@ -2145,6 +2155,7 @@ export const TrainingUI = {
         const exercise = TrainingUI.getExerciseById(exerciseId);
         if (exercise && exercise.sets[setIndex]) {
             exercise.sets[setIndex][field] = parseFloat(value) || 0;
+            pokazInfoRekordow();
             TrainingUI.saveDraft();
         }
     },
@@ -2170,6 +2181,7 @@ export const TrainingUI = {
         const list = document.getElementById('current-exercises-list');
         if (currentTraining.exercises.length === 0) {
             list.innerHTML = '';
+            pokazInfoRekordow();
             return;
         }
 
@@ -2271,6 +2283,7 @@ export const TrainingUI = {
         });
 
         list.innerHTML = html;
+        pokazInfoRekordow();
         TrainingUI.dopasujNazwy();
     },
 

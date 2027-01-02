@@ -52,6 +52,12 @@ export function isAssisted(name) {
     return !!e && e.assisted === true;
 }
 
+// Ćwiczenie z hantlami: w zapisanej nazwie („Wykroki - Z hantlami”) albo w katalogu („Rozpiętki”, Dumbbell Flyes).
+export function isDumbbell(name) {
+    if (/sztang\w*\s*\/\s*hantl/.test(lower(name))) return false; // dawne „Sztanga/Hantle”: zwykle sztanga
+    return /hantl|hantel|sztangiel/.test(lower(name)) || /\bdumbbell\b|\bgoblet\b/i.test(findExercise(name)?.en || '');
+}
+
 // Ciężar serii do tonażu bez ciężaru ciała (Historia, Udostępnij): odciążenie nie jest podniesionym ciężarem.
 export function liftedKg(name, weight) {
     return isAssisted(name) ? 0 : Number(weight) || 0;

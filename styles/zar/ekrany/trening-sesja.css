@@ -576,3 +576,10 @@ body.z-sesja #trening-komunikat {
     top: calc(12px + env(safe-area-inset-top, 0px));
     bottom: auto;
 }
+
+/* Przypomnienie o odhaczaniu serii pod przyciskiem „Dodaj ćwiczenie”. */
+#active-training-view .z-rekordy-info {
+    margin: 4px 4px 12px;
+    font-size: 14px;
+    text-align: center;
+}

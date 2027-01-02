@@ -274,3 +274,8 @@
     .odznaka-nowa,
     .odznaka-nowa-medal .medal { animation: none; }
 }
+
+#odznaki-panel .odz-uwaga {
+    margin: -4px 0 0;
+    font-size: 14px;
+}

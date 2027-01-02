@@ -100,7 +100,7 @@ export default {
                 { typ: 'kroki', kroki: [
                     { tekst: 'Na karcie ćwiczenia dotknij czerwonego przycisku **+ Seria**. Pojawi się wiersz serii.' },
                     { tekst: 'Wiersz czytasz jak w Zeszycie: numer serii, powtórzenia, „×”, ciężar, „kg”. W pierwszym polu wpisz liczbę powtórzeń, w drugim ciężar w **kg** (może być z ułamkiem, np. 62,5).' },
-                    { tekst: 'Zrobiłeś serię? Dotknij kółka po lewej stronie wiersza. Zaznaczy się na czerwono. Następna niezaznaczona seria jest podświetlona jako bieżąca.' },
+                    { tekst: 'Zrobiłeś serię? Dotknij kółka po lewej stronie wiersza. Zaznaczy się na czerwono. Następna niezaznaczona seria jest podświetlona jako bieżąca. Tylko zaznaczone serie liczą się do **rekordów siły** w Odznakach.' },
                     { tekst: 'Pomyliłeś się? Dotknij **×** po prawej, żeby usunąć serię.', obraz: { plik: 'trening-07-serie.webp', opis: 'Karta ćwiczenia z trzema seriami, w tym jedną odhaczoną i jednym dropsetem oznaczonym literą D, oraz przyciskami Seria, Dropset i Superseria', podpis: 'Karta ćwiczenia z seriami' } }
                 ] },
                 { typ: 'akapit', tekst: 'Pod nazwą ćwiczenia aplikacja liczy serie, np. „2 serie”, a gdy masz historię tego ćwiczenia, dopisuje „rekord 1RM ok. 82 kg”. Gdy pobijesz swój rekord, przy serii pojawi się napis **rekord**.' },

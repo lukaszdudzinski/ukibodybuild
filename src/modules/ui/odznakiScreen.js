@@ -1,13 +1,14 @@
 // wyglad: zar
-// Ekran „Odznaki” (#odznaki-panel, wejście z Profilu): wyzwania miesiąca, zdobyte miesiące, rekordy cardio i odznaki.
+// Ekran „Odznaki” (#odznaki-panel, wejście z Profilu): wyzwania miesiąca, zdobyte miesiące, odznaki, rekordy siły i cardio.
 // Dotknięcie medalu otwiera arkusz z opisem i udostępnianiem.
 import { medalHtml } from '../gamification/medaleObrazy.js';
 import { postepOdznak } from '../gamification/odznakiModel.js';
 import { biezacyMiesiac, czytajWyzwania, medalMiesiaca, nazwaMiesiaca, postepWpisu, zmienMaszyne } from '../gamification/Wyzwania.js';
 import { MASZYNY, minutyMaszyny, rekordyCardio } from '../gamification/wyzwaniaModel.js';
+import { rekordySily } from '../gamification/rekordySily.js';
 import { localDateStr } from '../notebook/notebookModel.js';
 import { otworzUdostepnianie } from '../udostepnianie/arkusz.js';
-import { daneOdznak } from '../udostepnianie/dane.js';
+import { daneOdznak, liczba } from '../udostepnianie/dane.js';
 import { ikona } from '../wyglad/ikony.js';
 
 const PANEL = 'odznaki-panel';
@@ -20,6 +21,13 @@ const dniSlowo = (n) => (n === 1 ? 'Został 1 dzień' : n % 10 >= 2 && n % 10 <=
 const minut = (n) => `${n} ${n === 1 ? 'minuta' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14) ? 'minuty' : 'minut'}`;
 
 const BRAK = { orbitrek: 'orbitreka', ergometr: 'ergometru', skierg: 'SkiErga', bieznia: 'bieżni', rowerek: 'rowerka', schody: 'schodów' };
+
+// Hantel to ciężar na jedną rękę, tak jak wpisuje się go w treningu.
+const SILA = [
+    { id: 'ciezar', szary: 'Dowolne ćwiczenie', nazwa: 'Największy ciężar', brak: 'Medal za najcięższą serię' },
+    { id: 'hantel', szary: 'Na jedną rękę', nazwa: 'Najcięższy hantel', brak: 'Medal za najcięższy hantel, licząc jedną rękę' },
+    { id: 'tonaz', szary: 'Jeden trening', nazwa: 'Największy tonaż', brak: 'Medal za najwięcej kilogramów na jednym treningu' },
+];
 
 // Paski miesiąca i napis na obrazek, np. „12 treningów · 6 × orbitrek” (tylko zaliczone wyzwania).
 const paski = (w, p) => pasek('Treningi w miesiącu', p.treningi) + pasek(`${MASZYNY[w.maszyna].nazwa} ${minutyMaszyny(w.maszyna, w.minuty)} minut`, p.maszyna, ' dni');
@@ -56,8 +64,17 @@ function zbierz(trainings, dzis) {
             napisy: r && { nad: 'Mój rekord', glowny: MASZYNY[id].nazwa, dodatek: minut(min) },
             description: r ? `Najdłuższa sesja: ${minut(min)}` : 'Medal za najdłuższą sesję, od 10 minut', medal: { plik: id, tabliczka: r ? `${min} min` : '' }, ma: !!r, data: r?.data };
     });
+    const silowe = rekordySily(trainings, dzis);
+    const sila = SILA.map(({ id, szary, nazwa, brak }) => {
+        const r = silowe[id];
+        const kg = r && `${liczba(r.kg)}\u00a0kg`;
+        const opis = r && (id === 'tonaz' ? `${kg} na jednym treningu` : `${r.nazwa || 'Ćwiczenie'}: ${r.powt}\u00a0×\u00a0${kg}`);
+        return { id: `rekord-${id}`, title: nazwa, krotko: r ? dataSlownie(r.data).replace(/ \d+$/, '') : szary,
+            napisy: r && { nad: 'Mój rekord', glowny: nazwa, dodatek: id === 'tonaz' ? opis : r.nazwa || null },
+            description: opis || brak, medal: { plik: id, tabliczka: kg || '' }, ma: !!r, data: r?.data };
+    });
     const odznaki = Object.values(ach.achievementsDef).map((d) => ({ ...d, krotko: d.description, medal: d.id, ma: zdobyte.includes(d.id), postep: !zdobyte.includes(d.id) && postep[d.id] }));
-    return { miesiac, zapowiedz, w, biezacy: pozycja(miesiac, w), miesiace, cardio, odznaki };
+    return { miesiac, zapowiedz, w, biezacy: pozycja(miesiac, w), miesiace, sila, cardio, odznaki };
 }
 
 function kafel(o) {
@@ -70,7 +87,7 @@ function kafel(o) {
     </button>`;
 }
 
-const sekcja = (tytul, lista) => (lista.length ? `<h3 class="odz-sekcja">${tytul}</h3><div class="profil-odznaki">${lista.map(kafel).join('')}</div>` : '');
+const sekcja = (tytul, lista, uwaga = '') => (lista.length ? `<h3 class="odz-sekcja">${tytul}</h3>${uwaga ? `<p class="z-mut odz-uwaga">${uwaga}</p>` : ''}<div class="profil-odznaki">${lista.map(kafel).join('')}</div>` : '');
 
 function kartaMiesiaca({ miesiac, zapowiedz, w, biezacy }, dzis) {
     const [r, m] = miesiac.split('-').map(Number);
@@ -91,7 +108,7 @@ function kartaMiesiaca({ miesiac, zapowiedz, w, biezacy }, dzis) {
 const szerokosci = (el) => el.querySelectorAll('[data-procent]').forEach((i) => { i.style.width = `${i.dataset.procent}%`; });
 
 let ostatnie = null;
-const wszystkie = () => (ostatnie ? [ostatnie.biezacy, ...ostatnie.miesiace, ...ostatnie.odznaki, ...ostatnie.cardio] : []);
+const wszystkie = () => (ostatnie ? [ostatnie.biezacy, ...ostatnie.miesiace, ...ostatnie.odznaki, ...ostatnie.sila, ...ostatnie.cardio] : []);
 
 export async function render() {
     const box = document.getElementById('odznaki-tresc');
@@ -111,6 +128,7 @@ export async function render() {
         ${kartaMiesiaca(ostatnie, dzis)}
         ${sekcja('Zdobyte miesiące', ostatnie.miesiace)}
         ${sekcja('Osiągnięcia', ostatnie.odznaki)}
+        ${sekcja('Rekordy siły', ostatnie.sila, 'W zakładce Trening liczą się tylko odhaczone serie.')}
         ${sekcja('Rekordy cardio', ostatnie.cardio)}
         <button type="button" class="z-btn" data-odz="wszystkie">${ikona('share', 18)}<span>Pochwal się odznakami</span></button>
     </div>`;

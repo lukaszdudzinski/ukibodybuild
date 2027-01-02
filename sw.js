@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ukis-bodybuild-v2026.12.30.01'; // deployed: 2026-08-27T00:01
+const CACHE_NAME = 'ukis-bodybuild-v2027.1.2.01'; // deployed: 2026-08-27T00:01
 const OWN_CACHE_PREFIXES = ['ukis-bodybuild-', 'uki-bodybuild-']; // własne cache (także historyczne uki-bodybuild-v2026.8.x); cudze cache w domenie zostają
 // Core assets that MUST be cached immediately
 // Zrzuty pomocy (img/pomoc) celowo NIE są tutaj: pobierane tylko przy wyświetleniu (decyzja właściciela 2026-12-06).
@@ -30,7 +30,9 @@ const CORE_ASSETS = [
     './img/landing/sylwetka.webp',
     './img/medale/bieznia.webp',
     './img/medale/cardio.webp',
+    './img/medale/ciezar.webp',
     './img/medale/ergometr.webp',
+    './img/medale/hantel.webp',
     './img/medale/klub.webp',
     './img/medale/krol.webp',
     './img/medale/orbitrek.webp',
@@ -40,6 +42,7 @@ const CORE_ASSETS = [
     './img/medale/rowerek.webp',
     './img/medale/schody.webp',
     './img/medale/skierg.webp',
+    './img/medale/tonaz.webp',
     './img/medale/zelazna.webp',
     './manifest.json',
     './src/main.js',
@@ -229,6 +232,7 @@ const CORE_ASSETS = [
     './src/modules/gamification/medaleObrazy.js',
     './src/modules/gamification/Wyzwania.js',
     './src/modules/gamification/wyzwaniaModel.js',
+    './src/modules/gamification/rekordySily.js',
     './src/modules/gamification/odznakiModel.js',
     './src/modules/diet/DietAIEngine.js',
     './src/modules/diet/kcalGoal.js',

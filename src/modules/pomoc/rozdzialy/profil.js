@@ -80,6 +80,13 @@ export default {
                     '**Dyscyplina**: treningi przez 3 dni pod rząd;',
                     '**Żelazna Wola**: 5 treningów w jednym tygodniu, od poniedziałku do niedzieli.'
                 ] },
+                { typ: 'akapit', tekst: '**Rekordy siły** pokazują Twoje najlepsze wyniki z całej historii:' },
+                { typ: 'lista', punkty: [
+                    '**Największy ciężar**: najcięższa seria w dowolnym ćwiczeniu. Nie liczy się maszyna z odciążeniem, bo jej kilogramy pomagają;',
+                    '**Najcięższy hantel**: ciężar na jedną rękę, więc w treningu wpisuj wagę jednego hantla. Liczą się ćwiczenia, które zawsze robi się z hantlami albo mają hantle w nazwie;',
+                    '**Największy tonaż**: suma kilogramów ze wszystkich serii jednego treningu (ciężar razy powtórzenia).'
+                ] },
+                { typ: 'akapit', tekst: 'Seria musi mieć ciężar i powtórzenia. W zakładce **Trening** seria musi być też odhaczona kółkiem po lewej. W **Zeszycie** nie ma odhaczania, więc liczą się wszystkie serie. Masz literówkę w ciężarze? Popraw trening, a medal poprawi się sam.' },
                 { typ: 'akapit', tekst: '**Rekordy cardio** pokazują najdłuższą sesję na każdej maszynie, od 10 minut. Gdy pobijesz rekord, liczba na medalu rośnie.' },
                 { typ: 'akapit', tekst: 'Nowa odznaka pokazuje się w okienku na dole ekranu po zakończeniu treningu, a za treningi z **Zeszytu** po wyjściu z Zeszytu albo po wejściu do Profilu. Dotknij okienka, żeby od razu ją otworzyć.' }
             ]

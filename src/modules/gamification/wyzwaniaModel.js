@@ -87,14 +87,19 @@ export function postepMiesiaca(trainings, miesiac, cel, dzis) {
     return { treningi, maszyna, stopien: [null, 'srebro', 'zloto'][zrobione] };
 }
 
+// Treningi do dziś włącznie, od najstarszego, z datą RRRR-MM-DD; bez daty albo z przyszłości odpadają.
+export function treningiDo(trainings, dzis = null) {
+    const teraz = dzis ? numerDnia(dzis) : Infinity;
+    return (trainings || []).map((t) => ({ t, nr: numerDnia(t?.date) })).filter(({ nr }) => nr !== null && nr <= teraz)
+        .sort((a, b) => a.nr - b.nr).map(({ t }) => ({ t, data: `${miesiacDaty(t.date)}-${dwie(czesciDaty(t.date)[2])}` }));
+}
+
 // Najdłuższa pojedyncza sesja na każdej maszynie; przy remisie zostaje data pierwszej.
 export function rekordyCardio(trainings, dzis = null) {
     const wynik = {};
-    const teraz = dzis ? numerDnia(dzis) : Infinity;
-    const poDacie = (trainings || []).filter((t) => numerDnia(t?.date) !== null && numerDnia(t.date) <= teraz).sort((a, b) => numerDnia(a.date) - numerDnia(b.date));
-    for (const t of poDacie) {
+    for (const { t, data } of treningiDo(trainings, dzis)) {
         for (const { maszyna, sek } of sesjeCardio(t)) {
-            if (maszyna !== 'inne' && sek >= REKORD_OD_SEK && sek > (wynik[maszyna]?.sek || 0)) wynik[maszyna] = { sek, data: `${miesiacDaty(t.date)}-${dwie(czesciDaty(t.date)[2])}` };
+            if (maszyna !== 'inne' && sek >= REKORD_OD_SEK && sek > (wynik[maszyna]?.sek || 0)) wynik[maszyna] = { sek, data };
         }
     }
     return wynik;

@@ -124,6 +124,7 @@ export const TrainingComponent = {
                         <!-- TrainingUI.renderCurrentExercises -->
                     </div>
                     <button type="button" id="add-exercise-to-plan-btn" class="z-ghost z-sesja-dodaj">+ Dodaj ćwiczenie</button>
+                    <p id="odhacz-info" class="z-mut z-rekordy-info" hidden>Odhacz zrobione serie kółkiem po lewej. Tylko odhaczone liczą się do rekordów.</p>
                 </div>
 
                 <!-- Pasek akcji: pływająca karta nad treścią (pwa-updater.js przesuwa go nad pasek aktualizacji). -->
